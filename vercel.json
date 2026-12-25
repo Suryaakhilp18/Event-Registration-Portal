@@ -1,0 +1,1 @@
+{"framework":null,"outputDirectory":"public","rewrites":[{"source":"/api/:route*","destination":"/api/portal?route=:route*"}]}
