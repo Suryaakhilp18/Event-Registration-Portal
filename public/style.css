@@ -297,7 +297,7 @@ dialog[open]{animation:rise .35s both}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.brand{font-size:clamp(16px,1.5vw,24px);letter-spacing:-.035em;text-align:left;line-height:1.1;max-width:15em}.brand:before{flex-shrink:0}.demoNote{text-align:center;background:#1a112c;color:#e5c8ff;padding:9px;font-size:13px}@media(max-width:660px){.brand{max-width:11em;font-size:14px}header{gap:6px}.mobile{margin-right:4px}}@media(min-width:1081px) and (max-width:1230px){nav{gap:14px}}
+.brand{font-size:clamp(16px,1.5vw,24px);letter-spacing:-.035em;text-align:left;line-height:1.1;max-width:15em}.brand:before{flex-shrink:0}@media(max-width:660px){.brand{max-width:11em;font-size:14px}header{gap:6px}.mobile{margin-right:4px}}@media(min-width:1081px) and (max-width:1230px){nav{gap:14px}}
 a{color:inherit;text-decoration:none}
 a.link,nav a,.calendar,a.primary{display:inline-block;font-weight:600}
 nav a{font-size:13px;text-transform:uppercase;letter-spacing:.05em}
@@ -317,3 +317,5 @@ main{animation:rise .4s both}
 .admin main{animation:none}
 @media(max-width:800px){.eventPage{display:block}.eventPage .photo{aspect-ratio:1.5;margin-bottom:30px}.eventPage .pic{width:100cqw;height:100cqw}}
 @media(max-width:660px){header a.primary{padding:10px;font-size:12px}}
+
+.panel .link{margin:18px 0;color:#dfc3ff}.panel input[readonly]{opacity:.8;background:#241c36}.mine .row code{overflow-wrap:anywhere}.mine .bar{margin-bottom:10px}nav a{white-space:nowrap}@media(min-width:1081px) and (max-width:1400px){nav{gap:15px}nav a{font-size:11px}header{padding-inline:3%}.brand{max-width:12em}}

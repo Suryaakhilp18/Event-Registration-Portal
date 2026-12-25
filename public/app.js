@@ -3,13 +3,27 @@ function previewAPI(path,method,data){
  const key='portal:preview'
  const rows=JSON.parse(sessionStorage.getItem(key)||'[]')
  const save=()=>sessionStorage.setItem(key,JSON.stringify(rows))
+ const student=sessionStorage.getItem(key+':student')
+ if(path==='student-login'){
+  const roll=data.roll.trim().toUpperCase()
+  if(!['DEMO101','DEMO102'].includes(roll)||data.password!=='student')throw Error('Incorrect student ID or password.')
+  sessionStorage.removeItem(key+':admin')
+  sessionStorage.setItem(key+':student',roll)
+  return roll
+ }
+ if(path==='mine'){
+  if(!student)throw Error('Please sign in as a student.')
+  return rows.filter(r=>r.roll===student)
+ }
  if(path==='login'){
   if(data.password!=='demo')throw Error('Use demo for the preview.')
+  sessionStorage.removeItem(key+':student')
   sessionStorage.setItem(key+':admin','yes');return true
  }
- if(path==='logout'){sessionStorage.removeItem(key+':admin');return true}
+ if(path==='logout'){sessionStorage.removeItem(key+':student');sessionStorage.removeItem(key+':admin');return true}
  if(path==='subscribe'){sessionStorage.setItem(key+':subscription',data.email);return true}
  if(path==='entries'&&method==='POST'){
+  if(!student||student!==data.roll)throw Error('Sign in with your student ID first.')
   const event=catalog.find(e=>e.id===data.event)
   if(!event||Date.parse(event.end)<=Date.now())throw Error('Registration closed.')
   const name=data.name.trim(),roll=data.roll.trim().toUpperCase(),email=data.email.trim().toLowerCase()
@@ -109,7 +123,9 @@ async function api(path,method='GET',data){
 }
 const section=document.getElementById('root').dataset.page
 const selectedId=Number(new URLSearchParams(location.search).get('id'))
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 function App(){
+ const [student,setStudent]=state(''),[studentDemo,setStudentDemo]=state(false)
  const [demoPassword,setDemoPassword]=state('')
  const [events,set]=state([]),[admin,auth]=state(false),[page,go]=state('events'),
  [rows,list]=state([]),[query,search]=state(''),[type,filter]=state('All'),
@@ -118,7 +134,13 @@ function App(){
   warn(''); lock(true)
   try{await fn()}catch(e){warn(e.message)}finally{lock(false)}
  }
- React.useEffect(()=>{run(async()=>{const data=await api('events');if(!data.events[0]?.iso)throw Error('The old demo is running. Open Start-Portal.cmd in campus-events.');preview=!!data.preview;catalog=data.events;set(data.events);const signed=preview?!!sessionStorage.getItem('portal:preview:admin'):data.admin;auth(signed);setDemoPassword(preview?'demo':data.localDemo?'Campus@2027':'');if(section==='admin'){go('login');if(signed)await dashboard()}if(section==='register'){const entry=data.events.find(e=>e.id===selectedId);if(entry&&Date.parse(entry.end)>Date.now()){pick(entry);go('form')}}})},[])
+ React.useEffect(()=>{run(async()=>{const data=await api('events');if(!data.events[0]?.iso)throw Error('The old demo is running. Open Start-Portal.cmd in campus-events.');preview=!!data.preview;catalog=data.events;set(data.events);const signed=preview?!!sessionStorage.getItem('portal:preview:admin'):data.admin;auth(signed);setDemoPassword(preview?'demo':data.localDemo?'Campus@2027':'');
+ const roll=preview?sessionStorage.getItem('portal:preview:student'):data.student
+ setStudent(roll||'');setStudentDemo(preview||data.studentDemo)
+ if(section==='student'){
+  if(roll){list(await api('mine'));go('mine')}else go('studentLogin')
+ }
+ if(section==='admin'){go('login');if(signed)await dashboard()}if(section==='register'){const entry=data.events.find(e=>e.id===selectedId);if(entry&&Date.parse(entry.end)>Date.now()){if(!roll){location.replace('/student.html?id='+entry.id);return}pick(entry);go('form')}}})},[])
  function nav(p){select('All');toggle(false);go(p);search('');filter('All');warn('');pick(null);ticket('');window.scrollTo(0,0)}
  const button=(label,action,cls='')=>h('button',{className:cls,onClick:action,disabled:busy,type:'button'},label)
  async function dashboard(){list(await api('entries'));nav('admin')}
@@ -229,16 +251,39 @@ function App(){
  e.preventDefault()
  const data=Object.fromEntries(new FormData(e.target))
  await run(async()=>{
- if(login){await api('login','POST',data);auth(true);await dashboard()}
+ if(login){await api('login','POST',data);setStudent('');auth(true);await dashboard()}
  else ticket(await api('entries','POST',{...data,event:event.id}))
  })
  }
  return h('section',{className:'panel'},button('\u2190 All events',()=>jump('events'),'light'),
  h('h2',null,login?'Admin sign in':pass?(preview?'Demo registration saved':'Registration confirmed'):event.title),
- login&&demoPassword&&h('p',{className:'credential'},'Demo password: ',h('code',null,demoPassword),' (prefilled)'),event&&info(event),event&&h('p',null,'Tentative ASTEC schedule. '+event.desc),pass&&save(event),
- pass?h('div',null,h('h3',null,event.title),h('p',null,'Save your registration reference'),h('code',null,pass)):
- h('form',{onSubmit:submit},...(login?[['password','Password','password']]:[['name','Full name'],['roll','Roll number'],['email','Email address','email']]).map(([name,label,type])=>h('label',{key:name},label,h('input',{name,type,defaultValue:login?demoPassword:preview?({name:'Demo Student',roll:'DEMO101',email:'student@example.org'})[name]:'',autoComplete:login?'current-password':undefined,required:true,maxLength:name==='roll'?24:150}))),
+ login&&link('Student sign in','student'),login&&demoPassword&&h('p',{className:'credential'},'Demo password: ',h('code',null,demoPassword),' (prefilled)'),event&&info(event),event&&h('p',null,'Tentative ASTEC schedule. '+event.desc),pass&&save(event),
+ pass?h('div',null,h('h3',null,event.title),link('My registrations','student'),h('p',null,'Save your registration reference'),h('code',null,pass)):
+ h('form',{onSubmit:submit},...(login?[['password','Password','password']]:[['name','Full name'],['roll','Roll number'],['email','Email address','email']]).map(([name,label,type])=>h('label',{key:name},label,h('input',{name,type,readOnly:name==='roll',defaultValue:login?demoPassword:name==='roll'?student:studentDemo?(name==='name'?'Demo Student':student.toLowerCase()+'@example.org'):'',autoComplete:login?'current-password':undefined,required:true,maxLength:name==='roll'?24:150}))),
  h('button',{disabled:busy},login?'Sign in':preview?'Try demo registration':'Confirm registration')))
+ }
+ function studentPage(){
+  async function signIn(e){
+   e.preventDefault()
+   const data=Object.fromEntries(new FormData(e.currentTarget))
+   await run(async()=>{
+    await api('student-login','POST',data)
+    location.replace(selectedId?'/register.html?id='+selectedId:'/student.html')
+   })
+  }
+  if(page==='studentLogin')return h('section',{className:'panel'},
+   h('small',null,'Student portal'),h('h2',null,'Student sign in'),
+   selectedId&&events.some(e=>e.id===selectedId)?h('p',null,'Continue to '+events.find(e=>e.id===selectedId).title):null,
+   studentDemo&&h('p',{className:'credential'},'Demo IDs: DEMO101 or DEMO102',h('br'),'Password: student'),
+   h('form',{onSubmit:signIn},
+    h('label',null,'Student ID',h('input',{name:'roll',required:true,autoComplete:'username',defaultValue:studentDemo?'DEMO101':''})),
+    h('label',null,'Password',h('input',{name:'password',type:'password',required:true,autoComplete:'current-password',defaultValue:studentDemo?'student':''})),
+    h('button',{disabled:busy},'Sign in')),link('Admin sign in','admin'))
+  return h('main',null,h('div',{className:'bar'},h('h2',null,'My registrations'),button('Sign out',()=>run(async()=>{await api('logout','POST');location.replace('/student.html')}))),
+   h('p',null,'Student ID: '+student),link('Browse events','register'),
+   !rows.length&&h('p',null,'No registrations yet. Choose an event to get started.'),
+   ...rows.map(r=>{const e=events.find(x=>x.id===r.event)
+    return h('article',{key:r.id,className:'row'},h('div',null,h('small',null,r.status),h('h3',null,r.eventTitle),e&&info(e),h('code',null,r.id)),e&&!past(e)&&save(e))}))
  }
  function manage(){
  const visible=rows.filter(r=>match([r.name,r.email,r.roll,r.eventTitle].join(' ')))
@@ -254,10 +299,9 @@ function App(){
  h('nav',{className:menu?'expanded':''},link('Home','home'),
  link('Events','events'),link('Gallery','gallery'),
  link('Calendar','schedule'),link('Journal','news'),link('Updates','updates'),
- link(admin?'Dashboard':'Admin','admin')),
+ link(student?'My events':'Student login','student'),link(admin?'Dashboard':'Admin login','admin')),
  h('a',{className:'primary',href:'/register.html'},'Register')),
- preview&&section!=='home'&&h('div',{className:'demoNote'},'Showcase only. Use fictional details. Nothing is submitted to an organizer.'),
- error&&h('aside',{role:'alert'},error),page==='events'?browse():page==='admin'?manage():form())
+ error&&h('aside',{role:'alert'},error),page==='events'?browse():page==='admin'?manage():['mine','studentLogin'].includes(page)?studentPage():form())
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App))
 

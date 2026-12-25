@@ -24,24 +24,29 @@ async function database(){
   const Entry=m.models.Registration||m.model('Registration',schema)
   await Entry.init()
   const Subscriber=m.models.Subscriber||m.model('Subscriber',new m.Schema({_id:String}))
-  const Session=m.models.PortalSession||m.model('PortalSession',new m.Schema({_id:String,expires:{type:Date,expires:0}}))
+  const Session=m.models.PortalSession||m.model('PortalSession',new m.Schema({_id:String,student:String,expires:{type:Date,expires:0}}))
   store={Session,subscribe:email=>Subscriber.updateOne({_id:email},{$setOnInsert:{_id:email}},{upsert:true}),list:()=>Entry.find().sort({_id:-1}).lean(),add:r=>Entry.create(r),
    update:(id,status)=>Entry.findOneAndUpdate({id},{status}),remove:id=>Entry.findOneAndDelete({id})}
  }
 }
 const password=process.env.ADMIN_PASSWORD||(demo?'Campus@2027':null)
+const studentDemo=demo&&!process.env.STUDENT_ACCOUNTS
+const students=new Map(Object.entries(studentDemo?{DEMO101:'student',DEMO102:'student'}:JSON.parse(process.env.STUDENT_ACCOUNTS||'{}')))
 async function handle(req,res){
  const path=req.url.split('?')[0], method=req.method
  res.setHeader('Cache-Control','no-store')
  const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  try{
  if(method==='GET' && path==='/space.png'){res.setHeader('Content-Type','image/png');return res.end(fs.readFileSync('public/space.png'))}
- if(method==='GET' && (['/home.html','/events.html','/calendar.html','/gallery.html','/journal.html','/updates.html','/register.html','/admin.html','/event.html','/about.html'].includes(path)||['/','/style.css','/react.js','/react-dom.js','/app.js'].includes(path))){
+ if(method==='GET' && (['/home.html','/events.html','/calendar.html','/gallery.html','/journal.html','/updates.html','/register.html','/student.html','/admin.html','/event.html','/about.html'].includes(path)||['/','/style.css','/react.js','/react-dom.js','/app.js'].includes(path))){
   res.setHeader('Content-Type',(path==='/'||path.endsWith('.html'))?'text/html; charset=utf-8':path.endsWith('css')?'text/css':'text/javascript')
   return res.end(fs.readFileSync('public'+(path==='/'?'/index.html':path)))
  }
  const token=req.headers.cookie?.match(/(?:^|; )sid=([a-f0-9]+)/)?.[1]
- const admin=!!token && (store?.Session?!!(await store.Session.exists({_id:token,expires:{$gt:new Date()}})):sessions.get(token)>Date.now())
+ const session=token&&(store?.Session?await store.Session.findById(token).lean():sessions.get(token))
+ const authenticated=Boolean(session&&session.expires>Date.now())
+ const student=authenticated?session.student||'':''
+ const admin=authenticated&&!student
  let b={}
  if(method!=='GET'){
   if(req.headers['content-type']!=='application/json'||(req.headers.origin&&req.headers.origin!==(process.env.VERCEL?'https://':'http://')+req.headers.host))return send(403,'Request blocked')
@@ -52,26 +57,38 @@ async function handle(req,res){
   b=JSON.parse(raw||'{}')||{}}
  }
  const route=method+' '+path
- if(route==='GET /api/events')return send(200,{events,admin,localDemo:demo&&!process.env.ADMIN_PASSWORD})
+ if(route==='GET /api/events')return send(200,{events,admin,student,studentDemo,localDemo:demo&&!process.env.ADMIN_PASSWORD})
  if(route==='POST /api/subscribe'){
   const email=typeof b.email==='string'?b.email.trim().toLowerCase():''
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(400,'Invalid email')
   await store.subscribe(email)
   return send(200,true)
  }
- if(route==='POST /api/login'){
-  if(!password||b.password!==password)return send(401,'Incorrect password')
+ if(route==='POST /api/login'||route==='POST /api/student-login'){
+  const isStudent=path==='/api/student-login'
+  const roll=isStudent?String(b.roll||'').trim().toUpperCase():''
+  const expected=isStudent?students.get(roll):password
+  if(!expected||b.password!==expected)return send(401,'Incorrect password')
   const key=crypto.randomBytes(32).toString('hex')
-  if(store.Session)await store.Session.create({_id:key,expires:new Date(Date.now()+3600000)})
-  else sessions.set(key,Date.now()+3600000)
+  const record={student:roll,expires:new Date(Date.now()+3600000)}
+  if(store.Session){
+   if(token)await store.Session.deleteOne({_id:token})
+   await store.Session.create({_id:key,...record})
+  }else{sessions.delete(token);sessions.set(key,record)}
   res.setHeader('Set-Cookie','sid='+key+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600'+(process.env.VERCEL?'; Secure':''))
   return send(200,true)
  }
  if(route==='POST /api/logout'){if(store.Session&&token)await store.Session.deleteOne({_id:token});sessions.delete(token);res.setHeader('Set-Cookie','sid=; HttpOnly; Path=/; Max-Age=0');return send(200,true)}
+ if(route==='GET /api/mine'){
+  if(!student)return send(401,'Student login required')
+  return send(200,(await store.list()).filter(r=>r.roll===student).map(r=>({...r,eventTitle:events.find(e=>e.id===r.event)?.title||'Archived event'})))
+ }
  if(route==='POST /api/entries'){
+  if(!student)return send(401,'Student login required')
   const [name,email,roll]=['name','email','roll'].map(k=>typeof b[k]==='string'?b[k].trim():'')
   const target=events.find(e=>e.id===b.event)
   if(!target||!name||name.length>80||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[\w-]{3,24}$/.test(roll))return send(400,'Check your name, email and roll number.')
+  if(roll.toUpperCase()!==student)return send(403,'Student ID mismatch')
   if(Date.now()>=Date.parse(target.end))return send(410,'This event has ended.')
   const id=crypto.randomUUID()
   await store.add({id,event:b.event,name,email:email.toLowerCase(),roll:roll.toUpperCase(),status:'Registered'})

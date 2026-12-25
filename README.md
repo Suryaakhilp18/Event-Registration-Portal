@@ -20,6 +20,10 @@ The opening sequence runs for 3.3 seconds, with a skip control and reduced-motio
 
 The public site is a showcase. Only the event catalog comes from the server. Use fictional details in that mode. Records stay in the current browser tab, disappear when the tab closes, and never reach an organizer.
 
+## Separate sign-ins
+
+[Student login](https://event-registration-portal-taupe.vercel.app/student.html) uses DEMO101 or DEMO102 with password student. Select an event and sign in to continue, then open My events to see your own records. [Admin login](https://event-registration-portal-taupe.vercel.app/admin.html) uses password demo on Vercel. Switching roles replaces the active login. These are fictional profiles in the current browser tab, not production accounts. In local MERN mode, set STUDENT_ACCOUNTS to a private JSON object mapping uppercase roll numbers to passwords.
+
 ## Navigation
 
 | Button or control | What it does |
@@ -91,6 +95,8 @@ schema.index({event:1,roll:1},{unique:true})
 | Endpoint | Purpose |
 | --- | --- |
 | GET /api/events | Read the schedule and session state |
+| POST /api/student-login | Sign in as a student |
+| GET /api/mine | View the signed-in student’s records |
 | POST /api/entries | Validate a registration and issue a reference |
 | POST /api/subscribe | Store an update preference |
 | POST /api/login or /api/logout | Start or end an organizer session |
