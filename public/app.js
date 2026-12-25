@@ -237,8 +237,8 @@ function App(){
  h('h2',null,login?'Admin sign in':pass?(preview?'Demo registration saved':'Registration confirmed'):event.title),
  login&&demoPassword&&h('p',{className:'credential'},'Demo password: ',h('code',null,demoPassword),' (prefilled)'),event&&info(event),event&&h('p',null,'Tentative ASTEC schedule. '+event.desc),pass&&save(event),
  pass?h('div',null,h('h3',null,event.title),h('p',null,'Save your registration reference'),h('code',null,pass)):
- h('form',{onSubmit:submit},...(login?[['password','Password','password']]:[['name','Full name'],['roll','Roll number'],['email','Email address','email']]).map(([name,label,type])=>h('label',{key:name},label,h('input',{name,type,defaultValue:login?demoPassword:'',autoComplete:login?'current-password':undefined,required:true,maxLength:name==='roll'?24:150}))),
- h('button',{disabled:busy},login?'Sign in':'Confirm registration')))
+ h('form',{onSubmit:submit},...(login?[['password','Password','password']]:[['name','Full name'],['roll','Roll number'],['email','Email address','email']]).map(([name,label,type])=>h('label',{key:name},label,h('input',{name,type,defaultValue:login?demoPassword:preview?({name:'Demo Student',roll:'DEMO101',email:'student@example.org'})[name]:'',autoComplete:login?'current-password':undefined,required:true,maxLength:name==='roll'?24:150}))),
+ h('button',{disabled:busy},login?'Sign in':preview?'Try demo registration':'Confirm registration')))
  }
  function manage(){
  const visible=rows.filter(r=>match([r.name,r.email,r.roll,r.eventTitle].join(' ')))
@@ -256,7 +256,7 @@ function App(){
  link('Calendar','schedule'),link('Journal','news'),link('Updates','updates'),
  link(admin?'Dashboard':'Admin','admin')),
  h('a',{className:'primary',href:'/register.html'},'Register')),
- preview&&section!=='home'&&h('div',{className:'demoNote'},'Demo only. Use fictional details. Records stay in this tab.'),
+ preview&&section!=='home'&&h('div',{className:'demoNote'},'Showcase only. Use fictional details. Nothing is submitted to an organizer.'),
  error&&h('aside',{role:'alert'},error),page==='events'?browse():page==='admin'?manage():form())
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App))

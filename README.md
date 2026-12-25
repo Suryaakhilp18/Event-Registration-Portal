@@ -18,7 +18,7 @@ Browse the 2026–27 ASTEC event calendar, register for an upcoming event, and m
 
 The opening sequence runs for 3.3 seconds, with a skip control and reduced-motion support. Each page is a separate HTML document with shared React components and CSS. Direct links bypass the intro.
 
-The portal displays a demo notice when hosted without database settings. Use fictional details in that mode. Records stay in the current browser tab, disappear when the tab closes, and never reach an organizer.
+The public site is a showcase. Only the event catalog comes from the server. Use fictional details in that mode. Records stay in the current browser tab, disappear when the tab closes, and never reach an organizer.
 
 ## Navigation
 
@@ -46,7 +46,7 @@ The portal displays a demo notice when hosted without database settings. Use fic
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css) ![JavaScript](https://img.shields.io/badge/JavaScript-222?logo=javascript) ![React](https://img.shields.io/badge/React_18-20232A?logo=react) ![Node](https://img.shields.io/badge/Node.js_24-225534?logo=nodedotjs) ![Express](https://img.shields.io/badge/Express_5-111?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-124634?logo=mongodb) ![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel)
 
 - **Client** — HTML forms, responsive CSS, JavaScript events, React hooks, conditional rendering, lists and Fetch.
-- **Server** — Node.js and Express for local MERN mode. Vercel runs Express in a Node function and shares the same API handler. Mongoose connects to MongoDB when the two private settings are supplied.
+- **Server** — Node.js and Express for local MERN mode. Vercel runs Express in a Node function and shares the same API handler. The public API serves only the catalog. The local MERN server supports Mongoose and MongoDB.
 - **Storage** — MongoDB with Mongoose in shared mode. The offline classroom demo uses Node HTTP and SQLite.
 - **Exports** — Browser-generated PDF and ICS downloads, with no external export service.
 
@@ -75,7 +75,7 @@ npm.cmd start
 
 ### Vercel setup
 
-Import the repository using the **Other** preset and the repository root. [vercel.json](vercel.json) serves the public directory and routes API requests to [api/portal.js](api/portal.js). Set `MONGODB_URI` and `ADMIN_PASSWORD` in Vercel project settings and redeploy to enable shared registration. Keep both values out of source control. Without both values, the hosted preview uses the password `demo` for its tab-local dashboard. The demo password is prefilled on the Admin page. Real admin credentials are never returned to the client.
+Import the repository using the **Other** preset and the repository root. [vercel.json](vercel.json) serves the public directory and routes API requests to [api/portal.js](api/portal.js). The hosted API never connects to Atlas and rejects registration writes. Sign in with the prefilled demo password (demo) to manage fictional records in this tab. The separate local MERN backend remains available for coursework.
 
 ## Project design
 
