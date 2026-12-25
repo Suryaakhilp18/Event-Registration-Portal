@@ -1,0 +1,8 @@
+node_modules/
+*.sqlite*
+.env*
+.vercel/
+*.log
+admin.png
+events.png
+form.png
