@@ -4,7 +4,7 @@
   "scripts": {
     "start": "node server.js",
     "demo": "node server.js --demo",
-    "test": "node test.js && node test-export.js"
+    "test": "node test.js && node test-export.js && node test-calendar.js"
   },
   "dependencies": {
     "express": "^5.1.0",

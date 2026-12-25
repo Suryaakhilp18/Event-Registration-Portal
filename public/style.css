@@ -298,3 +298,22 @@ dialog[open]{animation:rise .35s both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
 .brand{font-size:clamp(16px,1.5vw,24px);letter-spacing:-.035em;text-align:left;line-height:1.1;max-width:15em}.brand:before{flex-shrink:0}.demoNote{text-align:center;background:#1a112c;color:#e5c8ff;padding:9px;font-size:13px}@media(max-width:660px){.brand{max-width:11em;font-size:14px}header{gap:6px}.mobile{margin-right:4px}}@media(min-width:1081px) and (max-width:1230px){nav{gap:14px}}
+a{color:inherit;text-decoration:none}
+a.link,nav a,.calendar,a.primary{display:inline-block;font-weight:600}
+nav a{font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+nav a[aria-current=page],a.link:hover,.calendar:hover,h3 a:hover{color:#ff82c8}
+nav a[aria-current=page]{text-decoration:underline;text-underline-offset:8px}
+header a.primary{border-radius:40px;font-size:14px}
+.columns a{display:block;margin:11px 0;color:var(--muted)}
+.eventPage{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:6%}
+.eventPage h1{font-size:clamp(32px,4.1vw,72px);margin:16px 0;text-transform:none}
+.eventPage .link{display:block;margin-top:26px;color:#dfc3ff}
+.eventPage .photo{width:100%;box-shadow:0 22px 65px #62159044}
+.credential{padding:14px;background:#2a1d40;border:1px solid #58337c;border-radius:12px;color:#eddcff}
+.credential code{font-size:16px;font-weight:bold}
+.loading{padding:15vh 0;text-align:center;color:#debaff}
+.directory .cards article p{font-size:15px}
+main{animation:rise .4s both}
+.admin main{animation:none}
+@media(max-width:800px){.eventPage{display:block}.eventPage .photo{aspect-ratio:1.5;margin-bottom:30px}.eventPage .pic{width:100cqw;height:100cqw}}
+@media(max-width:660px){header a.primary{padding:10px;font-size:12px}}

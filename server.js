@@ -36,8 +36,8 @@ async function handle(req,res){
  const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
  try{
  if(method==='GET' && path==='/space.png'){res.setHeader('Content-Type','image/png');return res.end(fs.readFileSync('public/space.png'))}
- if(method==='GET' && ['/','/style.css','/react.js','/react-dom.js','/app.js'].includes(path)){
-  res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path.endsWith('css')?'text/css':'text/javascript')
+ if(method==='GET' && (['/home.html','/events.html','/calendar.html','/gallery.html','/journal.html','/updates.html','/register.html','/admin.html','/event.html','/about.html'].includes(path)||['/','/style.css','/react.js','/react-dom.js','/app.js'].includes(path))){
+  res.setHeader('Content-Type',(path==='/'||path.endsWith('.html'))?'text/html; charset=utf-8':path.endsWith('css')?'text/css':'text/javascript')
   return res.end(fs.readFileSync('public'+(path==='/'?'/index.html':path)))
  }
  const token=req.headers.cookie?.match(/(?:^|; )sid=([a-f0-9]+)/)?.[1]
@@ -52,7 +52,7 @@ async function handle(req,res){
   b=JSON.parse(raw||'{}')||{}}
  }
  const route=method+' '+path
- if(route==='GET /api/events')return send(200,{events,admin})
+ if(route==='GET /api/events')return send(200,{events,admin,localDemo:demo&&!process.env.ADMIN_PASSWORD})
  if(route==='POST /api/subscribe'){
   const email=typeof b.email==='string'?b.email.trim().toLowerCase():''
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(400,'Invalid email')

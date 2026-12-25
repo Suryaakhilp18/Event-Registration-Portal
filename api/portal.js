@@ -1,6 +1,9 @@
+const express=require('express')
 const {events,handle,database}=require('../server')
+const app=express()
 let ready
-module.exports=async function handler(req,res){
+app.disable('x-powered-by')
+app.use(async (req,res)=>{
  const route=req.query.route
  res.setHeader('Cache-Control','no-store')
  if(typeof route!=='string'||!/^([a-z]+)(\/[a-f0-9-]+)?$/.test(route))return res.status(404).json('Unknown route')
@@ -14,4 +17,5 @@ module.exports=async function handler(req,res){
   req.url='/api/'+route
   await handle(req,res)
  }catch{return res.status(503).json('Database unavailable. Please retry later.')}
-}
+})
+module.exports=app

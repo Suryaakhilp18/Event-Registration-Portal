@@ -1,1 +1,42 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event Registration Portal</title><link rel="stylesheet" href="/style.css"><div id="root"></div><script src="/react.js"></script><script src="/react-dom.js"></script><script src="/app.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Registration Portal</title>
+<link rel="preload" href="/space.png" as="image">
+<link rel="prefetch" href="/home.html">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#040512;color:white;font-family:"Segoe UI",Arial,sans-serif}
+main{min-height:100svh;display:grid;place-content:center;text-align:center;isolation:isolate;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 95%,#53308c 0%,#191032 43%,transparent 76%)}
+.sky,.sky:after{content:"";position:absolute;inset:-20%;background:radial-gradient(1.6px 1.6px at 20% 40%,#fff,transparent) 0 0/77px 83px,radial-gradient(2px 2px at 85% 58%,#cca9ff,transparent) 0 0/147px 124px;animation:fly 4s ease-in forwards;z-index:-3}
+.sky:after{transform:rotate(37deg);animation-duration:5s;opacity:.5}
+.planet{position:absolute;top:77%;left:50%;width:max(155vw,1100px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 52%,#02030e 64%,#18133a 68%,#8555d7 70%,#ffe3ff 71%);box-shadow:0 -2px 6px white,0 -12px 55px #b688ff,0 -40px 120px #672ee0;z-index:-2;animation:dawn 3s ease-out both}
+.orbit{position:relative;width:94px;height:94px;border:1px solid #f4caff80;border-radius:50%;margin:0 auto 22px;animation:spin 3s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;inset:19px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#f5e1ff,#9a62ee 30%,#1e0e53 70%);box-shadow:0 0 28px #a260ff88}
+.orbit:after{inset:-5px auto auto 41px;width:10px;height:10px;background:white;box-shadow:0 0 16px #ffaaff}
+small{letter-spacing:.32em;color:#e0c1ff;font-weight:bold;font-size:11px}
+h1{font-size:clamp(36px,5.3vw,88px);line-height:1.04;letter-spacing:-.055em;margin:18px auto 28px;padding:0 18px;animation:rise 1s both}
+.track{height:2px;width:180px;margin:auto;background:#ffffff26}
+.track:before{content:"";display:block;height:100%;background:#f6c9ff;transform-origin:left;animation:fill 3.3s linear both}
+a{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);color:white;border:1px solid #ffffff66;border-radius:40px;background:#080514b0;text-decoration:none;font-weight:600;padding:12px 24px;white-space:nowrap}
+a:hover{background:#6b35b5}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes dawn{from{top:100%;opacity:0}}
+@keyframes fly{to{transform:scale(1.6)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+@media(max-height:500px){.orbit{display:none}}
+</style></head>
+<body><main>
+<div class="sky"></div><div class="planet"></div><div class="orbit"></div>
+<small>ASTEC &nbsp; / &nbsp; 2026 &ndash; 27</small>
+<h1>Event Registration Portal</h1><div class="track"></div>
+<a href="/home.html">Skip intro &nbsp; &rarr;</a>
+</main>
+<script>
+const enter=()=>location.replace('/home.html')
+const timer=setTimeout(enter,matchMedia('(prefers-reduced-motion: reduce)').matches?100:3300)
+document.querySelector('a').onclick=e=>{e.preventDefault();clearTimeout(timer);enter()}
+</script></body></html>
