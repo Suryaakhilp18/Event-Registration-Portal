@@ -1,0 +1,104 @@
+# Event Registration Portal
+
+Browse the 2026–27 ASTEC event calendar, register for an upcoming event, and manage attendance from the organizer dashboard.
+
+[![Deployments](https://img.shields.io/badge/Vercel-Deployments-111111?style=for-the-badge&logo=vercel)](https://github.com/Suryaakhilp18/Event-Registration-Portal/deployments) [![Navigation](https://img.shields.io/badge/Guide-Navigation-763AC6?style=for-the-badge)](#navigation) [![Stack](https://img.shields.io/badge/MERN-Tech_stack-147A64?style=for-the-badge)](#tech-stack) [![Setup](https://img.shields.io/badge/Start-Run_locally-A8145F?style=for-the-badge)](#run-locally) [![Tests](https://img.shields.io/badge/Check-Tests-354368?style=for-the-badge)](#tests)
+
+## Deployments
+
+| Environment | Link | Data |
+| --- | --- | --- |
+| Vercel | [GitHub deployment history](https://github.com/Suryaakhilp18/Event-Registration-Portal/deployments) · [Vercel workspace](https://vercel.com/suryaakhilp18/~/deployments) | Production URL pending verification |
+| Local demo | [Windows launcher](Start-Portal.cmd) · [Open after launch](http://127.0.0.1:4313/) | SQLite |
+| Local MERN | [Open after npm start](http://127.0.0.1:4310/) | MongoDB |
+
+The portal displays a demo notice when hosted without database settings. Use fictional details in that mode. Records stay in the current browser tab, disappear when the tab closes, and never reach an organizer.
+
+## Navigation
+
+| Button or control | What it does |
+| --- | --- |
+| Event Registration Portal · Home · ↑ | Return to the top |
+| Menu · Close | Expand or collapse navigation on small screens |
+| Explore + · About · Highlights · Gallery | Browse mission themes, the organizer and event imagery |
+| Slide dots · Pause · Play | Choose a featured event or control autoplay |
+| Calendar · Register · View calendar · All events | Open the event schedule |
+| All · Upcoming · Past · Month · Search | Combine date and status filters with event, activity or theme keywords |
+| Reset filters · Show all events | Restore the full calendar |
+| Export calendar (PDF) | Download the matching events in date order on A4 pages |
+| Add to calendar | Download one tentative event as an ICS file |
+| Read more · View details · Gallery tiles · Close | Inspect an event and return to the page |
+| Register now · Confirm registration | Submit name, roll number and email and receive a reference |
+| Journal · Event guides | Read activity summaries |
+| Updates · Subscribe | Save an email preference. Email delivery is not configured |
+| Admin login · Sign in · Dashboard | Access attendance records |
+| Search registrations · Check in · Undo check-in | Find attendees and correct attendance |
+| Delete · Sign out | Confirm removal of a record or end the session |
+
+## Tech stack
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-663399?logo=css) ![JavaScript](https://img.shields.io/badge/JavaScript-222?logo=javascript) ![React](https://img.shields.io/badge/React_18-20232A?logo=react) ![Node](https://img.shields.io/badge/Node.js_24-225534?logo=nodedotjs) ![Express](https://img.shields.io/badge/Express_5-111?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-124634?logo=mongodb) ![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel)
+
+- **Client** — HTML forms, responsive CSS, JavaScript events, React hooks, conditional rendering, lists and Fetch.
+- **Server** — Node.js and Express for local MERN mode. Vercel routes requests to a Node function using the same request handler.
+- **Storage** — MongoDB with Mongoose in shared mode. The offline classroom demo uses Node HTTP and SQLite.
+- **Exports** — Browser-generated PDF and ICS downloads, with no external export service.
+
+## Run locally
+
+Install Node.js 24, then run the following commands.
+
+```sh
+git clone https://github.com/Suryaakhilp18/Event-Registration-Portal.git
+cd Event-Registration-Portal
+npm run demo
+```
+
+Open [the local demo](http://127.0.0.1:4310/). The local SQLite password defaults to `Campus@2027`. The Windows launcher uses port 4313. Neither demo password should be used for shared deployments.
+
+### MERN setup
+
+Start MongoDB locally or prepare a MongoDB Atlas database. In PowerShell 7, run the following from the repository root.
+
+```powershell
+npm.cmd install
+$env:MONGODB_URI = Read-Host "MongoDB connection string" -MaskInput
+$env:ADMIN_PASSWORD = Read-Host "Private admin password" -MaskInput
+npm.cmd start
+```
+
+### Vercel setup
+
+Import the repository using the **Other** preset and the repository root. [vercel.json](vercel.json) serves the public directory and routes API requests to [api/portal.js](api/portal.js). Set `MONGODB_URI` and `ADMIN_PASSWORD` in Vercel project settings and redeploy to enable shared registration. Keep both values out of source control. Without both values, the hosted preview uses the password `demo` for its tab-local dashboard.
+
+## Project design
+
+**Project 5 · Web Application Development** — Separate sign-up forms make duplicate registrations and attendance reconciliation difficult. The portal connects each student registration to a fixed event ID. ASTEC is the organizer of the current six tentative events. [calendar.js](calendar.js) holds titles, dates, themes and activities. All times use IST and venues are pending.
+
+The server checks event deadlines, normalizes emails and roll numbers, and enforces two unique indexes per event.
+
+```js
+schema.index({event:1,email:1},{unique:true})
+schema.index({event:1,roll:1},{unique:true})
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| GET /api/events | Read the schedule and session state |
+| POST /api/entries | Validate a registration and issue a reference |
+| POST /api/subscribe | Store an update preference |
+| POST /api/login or /api/logout | Start or end an organizer session |
+| GET /api/entries | List registrations for the signed-in organizer |
+| PATCH or DELETE /api/entries/:id | Change attendance or remove a record |
+
+## Tests
+
+Run `npm test` with Node.js 24. The suite checks the SQLite handler, expired events, duplicate entries, subscriptions, login, attendance, deletion, logout and PDF structure. These checks do not test a live MongoDB connection.
+
+## Output screens
+
+The home carousel leads to the searchable calendar. Registration returns a reference and the dashboard shows attendance status. The earlier classroom screenshots are excluded because they show an older interface.
+
+## Conclusion and enhancements
+
+The project covers registration and attendance management across six scheduled events. Before collecting real student data, verify database connectivity, configure a private admin password, add login throttling, and define a retention period. Future work includes individual organizer accounts and verified email delivery.
